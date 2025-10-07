@@ -1,38 +1,47 @@
-#include "lvgl.h"
-#include "demos/lv_demos.h"
-
-#ifdef PIO_ENV
-#if PIO_ENV == sim
-#include "../hal/sdl2/app_hal.h"
-#elif PIO_ENV == board
-#include "../hal/esp32/app_hal.h"
-#endif
-#endif
+#define BOARD_ENV 1
+#define SIM_ENV 2
 
 #ifdef ARDUINO
 #include <Arduino.h>
 
-void setup() {
-  lv_init();
-  hal_setup();
-  lv_demo_widgets();
+#if PIO_ENV == BOARD_ENV
+#include <bb_spi_lcd.h>
+#endif
+
+BB_SPI_LCD lcd;
+
+void setup()
+{
+    lcd.begin(DISPLAY_WS_LCD_169);
+    lcd.setRotation(90);
+    lcd.fillScreen(TFT_WHITE);
+    lcd.setTextColor(TFT_BLACK);
+    lcd.setFont(FONT_12x16);
+    lcd.println("Generic SPI display");
+    lcd.println("Using bb_spi_lcd");
 }
 
-void loop() {
-  hal_loop();  /* Do not use while loop in this function */
+void loop()
+{
 }
 
 #else
 
+#if PIO_ENV == SIM_ENV
+#include "lvgl.h"
+#include "demos/lv_demos.h"
+#include "../hal/sdl2/app_hal.h"
+#endif
+
 int main(void)
 {
-	lv_init();
+    lv_init();
 
-	hal_setup();
+    hal_setup();
 
-  lv_demo_widgets();
+    lv_demo_widgets();
 
-	hal_loop();
+    hal_loop();
 }
 
 #endif /*ARDUINO*/
